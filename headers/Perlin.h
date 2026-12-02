@@ -1,0 +1,26 @@
+//
+// Created by neutron on 29.11.2026.
+//
+
+#ifndef PERLINNOISETSET_PERLIN_H
+#define PERLINNOISETSET_PERLIN_H
+
+#pragma once
+
+#include <vector>
+
+#include "glad/glad.h"
+
+struct PerlinConfig {
+    int size = 256;
+    float scale = 50.0f;
+    int octave = 4;
+    float lacunarity = 2.0f;
+    float persistence = 0.5f;
+    int seed = 0;
+};
+
+void CreatePerlin(PerlinConfig &config, std::vector<float> &HeihgtMap);
+void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices);
+
+#endif //PERLINNOISETSET_PERLIN_H
