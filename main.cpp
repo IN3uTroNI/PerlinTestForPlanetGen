@@ -22,15 +22,15 @@ namespace fs = std::filesystem;
 #include"shaderClass.h"
 
 #include"Colors.h"
-
+float speed = 0.0f;
 
 bool DrawPerlinMenu(PerlinConfig &config) {
 	bool changed = false;
 
 	ImGui::Begin("Perlin Settings");
-	changed |= ImGui::SliderFloat("Scale", &config.scale, 10.0f, 100.0f);
+	changed |= ImGui::SliderFloat("Scale", &config.scale, 1.1f, 100.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderInt("Size", &config.size, 32, 256);
+	changed |= ImGui::SliderInt("Size", &config.size, 32, 512);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Octaves", &config.octave, 2, 8);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
@@ -40,8 +40,8 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Seed", &config.seed, 0, 100);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-
-
+	changed |= ImGui::SliderFloat("Speed", &speed, 0, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
 	ImGui::Text("Vertices: %d", config.size * config.size);
@@ -111,8 +111,9 @@ int main()
 	VBO VBO1(verticies.data(), verticies.size() * sizeof(float));
 	EBO EBO1(indicies.data(), indicies.size() * sizeof(GLuint));
 
-	VAO1.LinkAttrib(VBO1, 0, 3, GL_FLOAT, 6 * sizeof(float), (void*)0);
-	VAO1.LinkAttrib(VBO1, 1, 3, GL_FLOAT, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+	VAO1.LinkAttrib(VBO1, 0, 3, GL_FLOAT, 7 * sizeof(float), (void*)0);
+	VAO1.LinkAttrib(VBO1, 1, 3, GL_FLOAT, 7 * sizeof(float), (void*)(3 * sizeof(float)));
+	VAO1.LinkAttrib(VBO1, 2, 1, GL_FLOAT, 7 * sizeof(float), (void*)(6 * sizeof(float)));
 
 	VAO1.Unbind();
 	VBO1.Unbind();
@@ -124,6 +125,8 @@ int main()
 
 
 	bool dirty = true;
+
+
 
 	glEnable(GL_DEPTH_TEST);
 	while (!glfwWindowShouldClose(window))
@@ -157,13 +160,15 @@ int main()
 		// Tell OpenGL which Shader Program we want to use
 		shaderProgram.Activate();
 
-		glm::mat4 model = glm::rotate(glm::mat4(1.0f), (float)glfwGetTime() * 0.3f, glm::vec3(0, 1, 0));
+		GLint timeLoc = glGetUniformLocation(shaderProgram.ID, "time");
+		glUniform1f(timeLoc, (float)glfwGetTime());
+
+		glm::mat4 model = glm::rotate(glm::mat4(1.0f), (float)glfwGetTime() * speed, glm::vec3(0, 1, 0));
 		glm::mat4 view  = glm::lookAt(glm::vec3(0, 0, 3.5f), glm::vec3(0), glm::vec3(0, 1, 0));
 		glm::mat4 proj  = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f);
 		glm::mat4 mvp   = proj * view * model;
 
 		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "mvp"), 1, GL_FALSE, &mvp[0][0]);
-
 
 
 		glDrawElements(GL_TRIANGLES, (GLsizei)indicies.size(), GL_UNSIGNED_INT, (void*)0);

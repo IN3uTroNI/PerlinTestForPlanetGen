@@ -113,7 +113,9 @@ void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::v
             // Perlin maybe the coloros
             glm::vec3 pos = dir * radius;
             glm::vec3 color = HeightColor(h);
-            vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, color.r, color.g, color.b});
+
+            float depth = glm::clamp((0.4f - h) / 0.4f, 0.0f, 1.0f);
+            vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, color.r, color.g, color.b, depth});
         }
     }
 
