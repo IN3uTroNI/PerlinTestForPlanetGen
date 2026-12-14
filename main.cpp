@@ -11,17 +11,16 @@
 #include "headers/imgui/backends/imgui_impl_opengl3.h"
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "heightColors.h"
+
 namespace fs = std::filesystem;
 //------------------------------
 
 #include<iostream>
 #include<glad/glad.h>
 #include<GLFW/glfw3.h>
-#include<stb/stb_image.h>
 
-#include"shaderClass.h"
 
-#include"Colors.h"
 float speed = 0.0f;
 int colorScheme = 0;
 bool xRot = false, yRot = false, zRot = false;
@@ -36,16 +35,17 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Octaves", &config.octave, 2, 8);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("Lacunarity", &config.lacunarity, 1.5f, 3.5f);
+	changed |= ImGui::SliderFloat("Smoothness", &config.lacunarity, 1.5f, 3.5f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("Persistance", &config.persistence, 0.0f, 1.0f);
+	changed |= ImGui::SliderFloat("Noise", &config.persistence, 0.0f, 1.0f);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::SliderFloat("Water Level", &config.waterLevel, 0.0f, 1.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Seed", &config.seed, 0, 100);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
-
-
+	// Position
 	changed |= ImGui::SliderFloat("x", &config.offX, -10, 10);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderFloat("y", &config.offY, -10, 10);
@@ -54,8 +54,8 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
-
-	changed |= ImGui::SliderFloat("speed", &speed, -10, 10);
+	// Speed
+	changed |= ImGui::SliderFloat("speed", &speed, 0, 1);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -67,8 +67,8 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	changed |= ImGui::Checkbox("ZROT", &zRot);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
-	// Color scheme
-	changed |= ImGui::SliderInt("Color Scheme", &colorScheme, 0, 1);
+	// Color scheme - || - Always the last is random
+	changed |= ImGui::SliderInt("Color Scheme", &colorScheme, 0, colorShemesSize - 1);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -214,7 +214,16 @@ int main()
 		GLint timeLoc = glGetUniformLocation(shaderProgram.ID, "time");
 		glUniform1f(timeLoc, (float)glfwGetTime());
 
-		glm::mat4 model = glm::rotate(glm::mat4(1.0f), (float)glfwGetTime() * speed, glm::vec3(0, 1, 0));
+
+		//glm::mat4 model = glm::rotate(glm::mat4(1.0f), (float)glfwGetTime() * speed, glm::vec3(0, 1, 0));
+		glm::vec3 center(config.offX, config.offY, config.offZ);
+
+		glm::mat4 model = glm::mat4(1.0f);
+		model = glm::translate(model, center);                                   // 3. move back
+		model = glm::rotate(model, (float)glfwGetTime() * speed, glm::vec3(0, 1, 0)); // 2. rotate
+		model = glm::translate(model, -center);
+
+
 		glm::mat4 view  = glm::lookAt(glm::vec3(0, 0, 3.5f), glm::vec3(0), glm::vec3(0, 1, 0));
 		glm::mat4 proj  = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f);
 		glm::mat4 mvp   = proj * view * model;
@@ -236,8 +245,7 @@ int main()
 	}
 
 
-	// Main while loop
-
+	// Delete all, kill everyone
 	VAO1.Delete();
 	VBO1.Delete();
 	EBO1.Delete();

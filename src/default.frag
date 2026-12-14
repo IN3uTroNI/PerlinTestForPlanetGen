@@ -1,13 +1,3 @@
-/*
-#version 330 core
-in vec3 color;
-out vec4 FragColor;
-void main()
-{
-	FragColor = vec4(color, 1.0);
-}
-*/
-
 #version 330 core
 in vec3 color;
 in float waterMask;
@@ -17,23 +7,32 @@ out vec4 FragColor;
 
 uniform float time;
 
+// ---- tweakables ----
+const float SHALLOW_LIGHTEN = 0.20;  // was 0.35, lower so bright palettes (gold) don't wash out
+const float DEEP_EXPONENT   = 1.8;   // replaces DEEP_DARKEN
+const float DEEP_BRIGHTNESS = 0.9;
+const float DEEP_RANGE      = 0.8;
+const float WAVE_FREQ       = 25.0;
+const float WAVE_SPEED      = 1.5;
+const float WAVE_AMOUNT     = 0.12;  // now relative, not additive
+
+vec3 waterGradient(vec3 base, float d)
+{
+	vec3 shallow = mix(base, vec3(1.0), SHALLOW_LIGHTEN);
+	vec3 deep    = pow(base, vec3(DEEP_EXPONENT)) * DEEP_BRIGHTNESS;  // was base * (1.0 - DEEP_DARKEN)
+	return mix(shallow, deep, smoothstep(0.0, DEEP_RANGE, d));
+}
+
+float waveBands(float d, float t)
+{
+	return sin(d * WAVE_FREQ + t * WAVE_SPEED) * 0.5 + 0.5;
+}
+
 void main()
 {
-	vec3 finalColor = color;
+	vec3 water = waterGradient(color, depth);
+	water *= 1.0 + (waveBands(depth, time) - 0.5) * WAVE_AMOUNT;  // was water += ...
 
-	if (waterMask > 0.0)
-	{
-		// light blue near the shore, darker blue in deep water
-		vec3 shallow = vec3(0.55, 0.85, 0.95);
-		vec3 deep    = vec3(0.10, 0.30, 0.70);
-		vec3 water   = mix(shallow, deep, smoothstep(0.0, 0.8, depth));
-
-		// soft bands that follow the coastline and move toward the shore
-		float wave = sin(depth * 25.0 + time * 1.5) * 0.5 + 0.5;
-		water += wave * 0.06;
-
-		finalColor = mix(color, water, waterMask);
-	}
-
+	vec3 finalColor = mix(color, clamp(water, 0.0, 1.0), waterMask);
 	FragColor = vec4(finalColor, 1.0);
 }

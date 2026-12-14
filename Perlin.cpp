@@ -70,48 +70,39 @@ void CreatePerlin(PerlinConfig &config, std::vector<float> &HeightMap) {
 }
 
 void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices, int colorScheme) {
-    // clear the verticies so they do not become to big and destroy the univers
+    // Clear the verticies and indecies so the program does not die
     vertices.clear();
     indices.clear();
-    // reserv memory in advance
+
+    // Faster with this, it knows the size
     vertices.reserve(config.size * config.size * 7);
     indices.reserve((config.size - 1) * (config.size - 1) * 7);
 
     const float pi = glm::pi<float>();
     const float heightScale = 0.15f;
 
-    // PLace one vertex per heightmap cell: x, y, z, and colors(maybe) // Depends how lazy i am
+    // avoid division by zero at the extremes
+    const float wl = glm::clamp(config.waterLevel, 0.01f, 0.99f);
+
     for (int row = 0; row < config.size; row++) {
         for (int col = 0; col < config.size; col++) {
             float h = HeihgtMap[row * config.size + col];
 
-            // All acros the world did Mos Craciun reach // spread the grid on a sphere
             float theta = pi * row / (config.size - 1);
             float phi = 2.0f * pi * col / (config.size - 1);
 
             glm::vec3 dir(sin(theta) * cos(phi), cos(theta), sin(theta) * sin(phi));
 
-            float land = glm::max(h, 0.4f);
-            float radius = 1.0f + (land - 0.4f) * heightScale;
+            float land = glm::max(h, wl);
+            float radius = 1.0f + (land - wl) * heightScale;
 
+            // Remap so the water level always lands on 0.4
+            float colorT = (h < wl) ? (h / wl) * 0.4f : 0.4f + ((h - wl) / (1.0f - wl)) * 0.6f;
 
-            // Perlin maybe the coloros
             glm::vec3 pos = dir * radius;
-            glm::vec3 color;
-            switch (colorScheme) {
-                case 0:
-                    color = HeightColorGreen(h);
-                    break;
-                case 1:
-                    color = HeightColorRed(h);
-                    break;
-                default:
-                    color = HeightColorGreen(h);
-                    break;
-            }
+            glm::vec3 color = PerlinColorSchemes[colorScheme](colorT);
 
-
-            float depth = glm::clamp((0.4f - h) / 0.4f, 0.0f, 1.0f);
+            float depth = glm::clamp((wl - h) / wl, 0.0f, 1.0f);
             vertices.insert(vertices.end(), {pos.x + config.offX, pos.y + config.offY, pos.z + config.offZ, color.r, color.g, color.b, depth});
         }
     }

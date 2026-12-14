@@ -1,19 +1,3 @@
-/*
-#version 330 core
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec3 aColor;
-
-out vec3 color;
-
-uniform mat4 mvp;
-
-void main()
-{
-	gl_Position = mvp * vec4(aPos, 1.0);
-	color = aColor;
-}
-*/
-
 #version 330 core
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec3 aColor;
@@ -28,7 +12,7 @@ uniform mat4 mvp;
 
 void main()
 {
-	waterMask = smoothstep(0.1, 0.4, aColor.b - max(aColor.r, aColor.g));
+	waterMask = smoothstep(0.0, 0.01, aDepth);   // any palette, no color test
 	depth = aDepth;
 	objPos = aPos;
 	color = aColor;

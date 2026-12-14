@@ -21,6 +21,7 @@ struct PerlinConfig {
     float offX = 0.0f;
     float offY = 0.0f;
     float offZ = 0.0f;
+    float waterLevel = 0.4f;
 
 };
 
