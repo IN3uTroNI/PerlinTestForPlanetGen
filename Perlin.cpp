@@ -36,8 +36,6 @@ void CreatePerlin(PerlinConfig &config, std::vector<float> &HeightMap) {
             float phi   = 2.0f * glm::pi<float>() * col / (config.size - 1);
             glm::vec3 dir(sin(theta) * cos(phi), cos(theta), sin(theta) * sin(phi));
 
-
-
             float sum = 0.0f;
             float Freq = 1.0f;
             float Amplitude = 1.0f;
@@ -81,7 +79,7 @@ void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::v
     const float pi = glm::pi<float>();
     const float heightScale = 0.15f;
 
-    // avoid division by zero at the extremes
+    // Avoid division by zero at the extremes at all costs
     const float wl = glm::clamp(config.waterLevel, 0.01f, 0.99f);
 
     for (int row = 0; row < config.size; row++) {

@@ -21,9 +21,13 @@ namespace fs = std::filesystem;
 #include<GLFW/glfw3.h>
 
 
-float speed = 0.0f;
+float speed = 0.0f, lightRadius = 0.4f;
 int colorScheme = 0;
-bool xRot = false, yRot = false, zRot = false;
+bool xRot = false;
+glm::vec3 LightPosition = {
+	0.0f, 0.0f, 0.0f
+};
+
 
 bool DrawPerlinMenu(PerlinConfig &config) {
 	bool changed = false;
@@ -46,11 +50,10 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 
 
 	// Position
-	changed |= ImGui::SliderFloat("x", &config.offX, -10, 10);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("y", &config.offY, -10, 10);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("z", &config.offZ, -10, 10);
+	float* confPosition[3] = {&config.offX, &config.offY, &config.offZ};
+
+	ImGui::Text("PLanet Offset (x - left / right, y - up / down, z - close / far)");
+	changed |= ImGui::SliderFloat3("Offsets X - Y - Z", *confPosition, -10, 10);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -60,15 +63,19 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 
 
 	// Rotaiton
-	changed |= ImGui::Checkbox("XROT", &xRot);
+	changed |= ImGui::Checkbox("Planat rotation - Left / Right", &xRot);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::Checkbox("YROT", &yRot);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::Checkbox("ZROT", &zRot);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
 
 	// Color scheme - || - Always the last is random
 	changed |= ImGui::SliderInt("Color Scheme", &colorScheme, 0, colorShemesSize - 1);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+
+	// Light control
+	changed |= ImGui::SliderFloat3("Light Position", &LightPosition.x, -10, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::SliderFloat("Light Radius", &lightRadius, 0, 1000);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -163,7 +170,6 @@ int main()
 		// Specify the color of the background
 		glClearColor(0.102f, 0.102f, 0.140f, 1.0f);
 
-
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
@@ -186,24 +192,8 @@ int main()
 		if (xRot) {
 			rotaiton.x = 1;
 		} else {
-			rotaiton.x = 0;
-		}
-
-		if (yRot) {
-			rotaiton.y = 1;
-		} else {
-			rotaiton.y = 0;
-		}
-
-		if (zRot) {
-			rotaiton.z = 1;
-		} else {
-			rotaiton.z = 0;
-		}
-
-		if ((!zRot && !xRot && !yRot)) {
 			speed = 0.0f;
-			rotaiton = glm::vec3(1.0f, 1.0f, 1.0f);
+			rotaiton = glm::vec3(1.0f, 0.0f, 0.0f);
 		}
 
 		// Clean the back buffer and assign the new color to it
@@ -219,8 +209,8 @@ int main()
 		glm::vec3 center(config.offX, config.offY, config.offZ);
 
 		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::translate(model, center);                                   // 3. move back
-		model = glm::rotate(model, (float)glfwGetTime() * speed, glm::vec3(0, 1, 0)); // 2. rotate
+		model = glm::translate(model, center); // move back
+		model = glm::rotate(model, (float)glfwGetTime() * speed, glm::vec3(0, 1, 0)); // rotate
 		model = glm::translate(model, -center);
 
 
@@ -228,8 +218,11 @@ int main()
 		glm::mat4 proj  = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 100.0f);
 		glm::mat4 mvp   = proj * view * model;
 
-		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "mvp"), 1, GL_FALSE, &mvp[0][0]);
 
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "model"), 1, GL_FALSE, &model[0][0]);
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "mvp"), 1, GL_FALSE, &mvp[0][0]);
+		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), LightPosition.x, LightPosition.y, LightPosition.z);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "lightRadius"), lightRadius);
 
 		glDrawElements(GL_TRIANGLES, (GLsizei)indicies.size(), GL_UNSIGNED_INT, (void*)0);
 
@@ -253,7 +246,6 @@ int main()
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext();
-
 
 	shaderProgram.Delete();
 	// Delete window before ending the program

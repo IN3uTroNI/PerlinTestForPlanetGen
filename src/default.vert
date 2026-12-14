@@ -6,15 +6,16 @@ layout (location = 2) in float aDepth;
 out vec3 color;
 out float waterMask;
 out float depth;
-out vec3 objPos;
+out vec3 worldPos;
 
 uniform mat4 mvp;
+uniform mat4 model;     // new: the model matrix only
 
 void main()
 {
-	waterMask = smoothstep(0.0, 0.01, aDepth);   // any palette, no color test
+	waterMask = smoothstep(0.0, 0.01, aDepth);
 	depth = aDepth;
-	objPos = aPos;
 	color = aColor;
+	worldPos = vec3(model * vec4(aPos, 1.0));
 	gl_Position = mvp * vec4(aPos, 1.0);
 }
