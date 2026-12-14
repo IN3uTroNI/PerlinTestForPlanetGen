@@ -6,27 +6,13 @@
 #include <glm/gtc/noise.hpp>
 #include <glm/gtc/constants.hpp>
 #include "headers/Perlin.h"
-
-// colors
-glm::vec3 HeightColor(float t) {
-    const glm::vec3 water (0.10f, 0.35f, 0.80f); // blue
-    const glm::vec3 sand  (0.85f, 0.80f, 0.55f); // yellowish
-    const glm::vec3 grass (0.20f, 0.60f, 0.20f); // green
-    const glm::vec3 rock  (0.40f, 0.28f, 0.15f); // gray
-    const glm::vec3 snow  (1.00f, 1.00f, 1.00f); // white
-
-    if (t < 0.40f) return water;
-    if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-    if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-    if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-    if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-    return snow;
-}
-
+#include "headers/heightColors.h"
 
 
 void CreatePerlin(PerlinConfig &config, std::vector<float> &HeightMap) {
     HeightMap.resize(config.size * config.size);
+
+    float invScale = (10.0f / config.scale);
 
     srand(config.seed);
 
@@ -57,8 +43,7 @@ void CreatePerlin(PerlinConfig &config, std::vector<float> &HeightMap) {
             float Amplitude = 1.0f;
 
             for (int Oct = 0; Oct < config.octave; Oct++) {
-                glm::vec3 sample = dir * Freq * (10.0f / config.scale)
-                             + glm::vec3(OctaveOffsets[Oct].x, OctaveOffsets[Oct].y, OctaveOffsets[Oct].x);
+                glm::vec3 sample = dir * Freq * invScale + glm::vec3(OctaveOffsets[Oct].x, OctaveOffsets[Oct].y, OctaveOffsets[Oct].x);
 
                 float p = glm::perlin(sample) * Amplitude;
                 sum += p;
@@ -84,13 +69,13 @@ void CreatePerlin(PerlinConfig &config, std::vector<float> &HeightMap) {
 
 }
 
-void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices) {
+void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices, int colorScheme) {
     // clear the verticies so they do not become to big and destroy the univers
     vertices.clear();
     indices.clear();
     // reserv memory in advance
-    vertices.reserve(config.size * config.size * 6);
-    indices.reserve((config.size - 1) * (config.size - 1) * 6);
+    vertices.reserve(config.size * config.size * 7);
+    indices.reserve((config.size - 1) * (config.size - 1) * 7);
 
     const float pi = glm::pi<float>();
     const float heightScale = 0.15f;
@@ -112,10 +97,22 @@ void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::v
 
             // Perlin maybe the coloros
             glm::vec3 pos = dir * radius;
-            glm::vec3 color = HeightColor(h);
+            glm::vec3 color;
+            switch (colorScheme) {
+                case 0:
+                    color = HeightColorGreen(h);
+                    break;
+                case 1:
+                    color = HeightColorRed(h);
+                    break;
+                default:
+                    color = HeightColorGreen(h);
+                    break;
+            }
+
 
             float depth = glm::clamp((0.4f - h) / 0.4f, 0.0f, 1.0f);
-            vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, color.r, color.g, color.b, depth});
+            vertices.insert(vertices.end(), {pos.x + config.offX, pos.y + config.offY, pos.z + config.offZ, color.r, color.g, color.b, depth});
         }
     }
 

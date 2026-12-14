@@ -25,6 +25,7 @@ add_executable(app
         headers/imgui/imgui_widgets.cpp
         headers/imgui/backends/imgui_impl_glfw.cpp
         headers/imgui/backends/imgui_impl_opengl3.cpp
+        Planet.cpp
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/src DESTINATION ${CMAKE_CURRENT_BINARY_DIR})

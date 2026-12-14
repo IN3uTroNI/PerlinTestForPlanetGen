@@ -23,12 +23,14 @@ namespace fs = std::filesystem;
 
 #include"Colors.h"
 float speed = 0.0f;
+int colorScheme = 0;
+bool xRot = false, yRot = false, zRot = false;
 
 bool DrawPerlinMenu(PerlinConfig &config) {
 	bool changed = false;
 
 	ImGui::Begin("Perlin Settings");
-	changed |= ImGui::SliderFloat("Scale", &config.scale, 1.1f, 100.0f);
+	changed |= ImGui::SliderFloat("Scale", &config.scale, 1.0f, 100.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Size", &config.size, 32, 512);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
@@ -40,7 +42,33 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Seed", &config.seed, 0, 100);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("Speed", &speed, 0, 10);
+
+
+
+
+	changed |= ImGui::SliderFloat("x", &config.offX, -10, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::SliderFloat("y", &config.offY, -10, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::SliderFloat("z", &config.offZ, -10, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+
+
+	changed |= ImGui::SliderFloat("speed", &speed, -10, 10);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+
+	// Rotaiton
+	changed |= ImGui::Checkbox("XROT", &xRot);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::Checkbox("YROT", &yRot);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::Checkbox("ZROT", &zRot);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+	// Color scheme
+	changed |= ImGui::SliderInt("Color Scheme", &colorScheme, 0, 1);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -68,7 +96,7 @@ int main()
 
 
 	// Create a GLFWwindow object of 1000 by 1000 pixels, naming it "YoutubeOpenGL"
-	GLFWwindow* window = glfwCreateWindow(800, 800, "ITWorks", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(1000, 1000, "ITWorks", NULL, NULL);
 	// Error check if the window fails to create
 	if (window == NULL)
 	{
@@ -83,7 +111,7 @@ int main()
 	gladLoadGL();
 	// Specify the viewport of OpenGL in the Window
 	// In this case the viewport goes from x = 0, y = 0, to x = 1000, y = 1000
-	glViewport(0, 0, 800, 800);
+	glViewport(0, 0, 1000, 1000);
 
 
 	IMGUI_CHECKVERSION();
@@ -103,7 +131,7 @@ int main()
 	// Create the map
 	CreatePerlin(config, HeihgtMap );
 	// Build the mesh form the heightmap to be given to the verticies and indices
-	BuildMesh(config, HeihgtMap, verticies, indicies);
+	BuildMesh(config, HeihgtMap, verticies, indicies, colorScheme);
 
 	// Create Triangle
 	VAO VAO1;
@@ -125,6 +153,7 @@ int main()
 
 
 	bool dirty = true;
+	glm::vec3 rotaiton(0, 0, 0);
 
 
 
@@ -143,7 +172,7 @@ int main()
 		VAO1.Bind();
 		if (dirty) {
 			CreatePerlin(config, HeihgtMap);
-			BuildMesh(config, HeihgtMap, verticies, indicies);
+			BuildMesh(config, HeihgtMap, verticies, indicies, colorScheme);
 
 			glBindBuffer(GL_ARRAY_BUFFER, VBO1.ID);
 			glBufferData(GL_ARRAY_BUFFER, verticies.size() * sizeof(GLfloat),
@@ -154,6 +183,28 @@ int main()
 			dirty = false;
 		}
 
+		if (xRot) {
+			rotaiton.x = 1;
+		} else {
+			rotaiton.x = 0;
+		}
+
+		if (yRot) {
+			rotaiton.y = 1;
+		} else {
+			rotaiton.y = 0;
+		}
+
+		if (zRot) {
+			rotaiton.z = 1;
+		} else {
+			rotaiton.z = 0;
+		}
+
+		if ((!zRot && !xRot && !yRot)) {
+			speed = 0.0f;
+			rotaiton = glm::vec3(1.0f, 1.0f, 1.0f);
+		}
 
 		// Clean the back buffer and assign the new color to it
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

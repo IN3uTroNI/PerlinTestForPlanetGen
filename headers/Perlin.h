@@ -18,9 +18,13 @@ struct PerlinConfig {
     float lacunarity = 2.0f;
     float persistence = 0.5f;
     int seed = 0;
+    float offX = 0.0f;
+    float offY = 0.0f;
+    float offZ = 0.0f;
+
 };
 
 void CreatePerlin(PerlinConfig &config, std::vector<float> &HeihgtMap);
-void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices);
+void BuildMesh(const PerlinConfig &config, std::vector<float> &HeihgtMap, std::vector<GLfloat> &vertices, std::vector<GLuint> &indices, int colorScheme);
 
 #endif //PERLINNOISETSET_PERLIN_H
