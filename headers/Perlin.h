@@ -17,6 +17,7 @@ struct PerlinConfig {
     int octave = 4;
     float lacunarity = 2.0f;
     float persistence = 0.5f;
+    float radius = 1.0f;
     int seed = 0;
     float offX = 0.0f;
     float offY = 0.0f;

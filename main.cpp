@@ -28,11 +28,18 @@ glm::vec3 LightPosition = {
 	0.0f, 0.0f, 0.0f
 };
 
+const char* schemeNames[] = {
+	"Earth", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus",
+	"Neptune", "Pluto", "Moon", "Io", "Europa", "Titan", "Custom", "Random"
+};
+
 
 bool DrawPerlinMenu(PerlinConfig &config) {
 	bool changed = false;
 
 	ImGui::Begin("Perlin Settings");
+
+	// Main control menu
 	changed |= ImGui::SliderFloat("Scale", &config.scale, 1.0f, 100.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Size", &config.size, 32, 512);
@@ -46,6 +53,8 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	changed |= ImGui::SliderFloat("Water Level", &config.waterLevel, 0.0f, 1.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 	changed |= ImGui::SliderInt("Seed", &config.seed, 0, 100);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	changed |= ImGui::SliderFloat("Radius of the Shpere", &config.radius, 0.001f, 1.0f);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
@@ -68,8 +77,27 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 
 
 	// Color scheme - || - Always the last is random
-	changed |= ImGui::SliderInt("Color Scheme", &colorScheme, 0, colorShemesSize - 1);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	if (ImGui::BeginCombo("Color Scheme", schemeNames[colorScheme])) {
+		for (int i = 0; i < (sizeof(schemeNames) / sizeof(schemeNames[0])); i++) {
+			bool selected = (colorScheme == i);
+
+			if (ImGui::Selectable(schemeNames[i], selected)) {
+				colorScheme = i;
+				changed = true;
+			}
+			if (selected) ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
+
+	if (colorScheme == (sizeof(schemeNames) / sizeof(schemeNames[0]) - 2)) {
+		changed |= ImGui::ColorPicker4("Custom Water", Water, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Sand", Sand, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Grass", Grass, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Rock", Rock, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Snow", Snow, ImGuiColorEditFlags_DisplayRGB);
+	}
+
 
 
 	// Light control
@@ -181,11 +209,9 @@ int main()
 			BuildMesh(config, HeihgtMap, verticies, indicies, colorScheme);
 
 			glBindBuffer(GL_ARRAY_BUFFER, VBO1.ID);
-			glBufferData(GL_ARRAY_BUFFER, verticies.size() * sizeof(GLfloat),
-						 verticies.data(), GL_DYNAMIC_DRAW);
+			glBufferData(GL_ARRAY_BUFFER, verticies.size() * sizeof(GLfloat), verticies.data(), GL_DYNAMIC_DRAW);
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO1.ID);
-			glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicies.size() * sizeof(GLuint),
-						 indicies.data(), GL_DYNAMIC_DRAW);
+			glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicies.size() * sizeof(GLuint), indicies.data(), GL_DYNAMIC_DRAW);
 			dirty = false;
 		}
 

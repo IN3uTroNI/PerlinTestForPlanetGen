@@ -7,16 +7,21 @@
 
 #include <ctime>
 #include <bits/locale_classes.h>
-
+inline float Water[3] = {0.0f, 0.0f, 0.0f};
+inline float Sand[3] = {0.0f, 0.0f, 0.0f};
+inline float Grass[3] = {0.0f, 0.0f, 0.0f};
+inline float Rock[3] = {0.0f, 0.0f, 0.0f};
+inline float Snow[3] = {0.0f, 0.0f, 0.0f};
 
 // colors
 namespace PerlinColorScheme {
-    inline glm::vec3 HeightColorGreen(float t) {
-        const glm::vec3 water (0.10f, 0.35f, 0.80f); // blue
-        const glm::vec3 sand  (0.85f, 0.80f, 0.55f); // yellowish
-        const glm::vec3 grass (0.20f, 0.60f, 0.20f); // green
-        const glm::vec3 rock  (0.40f, 0.28f, 0.15f); // brownish
-        const glm::vec3 snow  (1.00f, 1.00f, 1.00f); // white
+
+    inline glm::vec3 HeightColorEarth(float t) {
+        const glm::vec3 water (0.10f, 0.35f, 0.80f); // deep ocean blue
+        const glm::vec3 sand  (0.85f, 0.80f, 0.55f); // beaches
+        const glm::vec3 grass (0.20f, 0.60f, 0.20f); // forests and grassland
+        const glm::vec3 rock  (0.40f, 0.28f, 0.15f); // mountain rock
+        const glm::vec3 snow  (1.00f, 1.00f, 1.00f); // snowcaps
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -26,28 +31,12 @@ namespace PerlinColorScheme {
         return snow;
     }
 
-
-    inline glm::vec3 HeightColorRed(float t) {
-        const glm::vec3 water (1.0f,   0.843f, 0.0f);    // blue
-        const glm::vec3 sand  (1.0f,   0.498f, 0.314f);  // coral
-        const glm::vec3 grass (0.863f, 0.078f, 0.235f);  // crimson
-        const glm::vec3 rock  (0.5f,   0.0f,   0.0f);    // maron
-        const glm::vec3 snow  (1.00f,  1.00f,  1.00f);   // white
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorYellow(float t) {
-        const glm::vec3 water (0.10f, 0.80f, 0.35f); // green
-        const glm::vec3 sand  (0.85f, 0.80f, 0.55f); // yellowish
-        const glm::vec3 grass (1.00f, 0.84f, 0.00f); // yellow-gold maybe
-        const glm::vec3 rock  (0.20f, 0.28f, 0.25f); // gray-rock color
-        const glm::vec3 snow  (1.00f, 1.00f, 1.00f); // white
+    inline glm::vec3 HeightColorMercury(float t) {
+        const glm::vec3 water (0.25f, 0.23f, 0.22f); // dark basalt basins
+        const glm::vec3 sand  (0.45f, 0.42f, 0.40f); // dusty gray plains
+        const glm::vec3 grass (0.58f, 0.55f, 0.52f); // cratered terrain
+        const glm::vec3 rock  (0.68f, 0.64f, 0.60f); // light brownish-gray highlands
+        const glm::vec3 snow  (0.82f, 0.80f, 0.78f); // bright crater rims
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -57,87 +46,12 @@ namespace PerlinColorScheme {
         return snow;
     }
 
-    inline glm::vec3 HeightColorIce(float t) {
-        const glm::vec3 water (0.12f, 0.35f, 0.55f); // deep frozen-sea blue
-        const glm::vec3 sand  (0.62f, 0.80f, 0.90f); // pale glacial blue
-        const glm::vec3 grass (0.78f, 0.90f, 0.96f); // frosty light blue
-        const glm::vec3 rock  (0.35f, 0.42f, 0.52f); // cold slate blue-gray
-        const glm::vec3 snow  (0.96f, 0.98f, 1.00f); // bluish-white snow
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorPurple(float t) {
-        const glm::vec3 water (0.20f, 0.08f, 0.45f); // deep violet sea
-        const glm::vec3 sand  (0.75f, 0.55f, 0.85f); // pale lavender shoreline
-        const glm::vec3 grass (0.60f, 0.30f, 0.75f); // rich amethyst
-        const glm::vec3 rock  (0.28f, 0.18f, 0.35f); // dark plum-gray
-        const glm::vec3 snow  (0.95f, 0.90f, 1.00f); // pinkish-white peaks
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorDead(float t) {
-        const glm::vec3 water (0.18f, 0.22f, 0.12f); // toxic sludge, murky olive-green
-        const glm::vec3 sand  (0.45f, 0.38f, 0.28f); // dry ash-brown dust
-        const glm::vec3 grass (0.30f, 0.26f, 0.22f); // burnt, ashen soil
-        const glm::vec3 rock  (0.15f, 0.13f, 0.12f); // charred black rock
-        const glm::vec3 snow  (0.62f, 0.58f, 0.55f); // gray volcanic ash on the peaks
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorLava(float t) {
-        const glm::vec3 water (1.00f, 0.35f, 0.05f); // molten lava lakes
-        const glm::vec3 sand  (0.55f, 0.15f, 0.05f); // cooling red crust
-        const glm::vec3 grass (0.25f, 0.08f, 0.06f); // dark basalt plains
-        const glm::vec3 rock  (0.10f, 0.08f, 0.08f); // black volcanic rock
-        const glm::vec3 snow  (0.45f, 0.42f, 0.40f); // gray ash-capped peaks
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorDesert(float t) {
-        const glm::vec3 water (0.15f, 0.55f, 0.60f); // rare turquoise oasis
-        const glm::vec3 sand  (0.93f, 0.80f, 0.55f); // pale golden dunes
-        const glm::vec3 grass (0.80f, 0.55f, 0.30f); // orange sandstone
-        const glm::vec3 rock  (0.55f, 0.28f, 0.18f); // red canyon rock
-        const glm::vec3 snow  (0.96f, 0.90f, 0.80f); // bleached cream peaks
-
-        if (t < 0.40f) return water;
-        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
-        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
-        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
-        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
-        return snow;
-    }
-
-    inline glm::vec3 HeightColorNeon(float t) {
-        const glm::vec3 water (0.05f, 0.05f, 0.25f); // dark midnight navy
-        const glm::vec3 sand  (0.00f, 0.90f, 0.95f); // electric cyan
-        const glm::vec3 grass (1.00f, 0.10f, 0.60f); // hot neon pink
-        const glm::vec3 rock  (0.35f, 0.10f, 0.65f); // deep synthwave purple
-        const glm::vec3 snow  (1.00f, 0.95f, 0.30f); // glowing yellow peaks
+    inline glm::vec3 HeightColorVenus(float t) {
+        const glm::vec3 water (0.55f, 0.30f, 0.10f); // dark sulfurous lowlands
+        const glm::vec3 sand  (0.80f, 0.55f, 0.20f); // burnt orange plains
+        const glm::vec3 grass (0.90f, 0.75f, 0.40f); // golden haze
+        const glm::vec3 rock  (0.95f, 0.85f, 0.55f); // pale yellow cloud tops
+        const glm::vec3 snow  (1.00f, 0.95f, 0.75f); // creamy bright peaks
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -162,12 +76,12 @@ namespace PerlinColorScheme {
         return snow;
     }
 
-    inline glm::vec3 HeightColorAutumn(float t) {
-        const glm::vec3 water (0.20f, 0.35f, 0.45f); // cool gray-blue lake
-        const glm::vec3 sand  (0.80f, 0.65f, 0.35f); // dry straw-gold
-        const glm::vec3 grass (0.85f, 0.40f, 0.10f); // burnt-orange foliage
-        const glm::vec3 rock  (0.45f, 0.20f, 0.12f); // reddish-brown bark and stone
-        const glm::vec3 snow  (0.95f, 0.88f, 0.75f); // warm cream, first frost
+    inline glm::vec3 HeightColorJupiter(float t) {
+        const glm::vec3 water (0.55f, 0.35f, 0.22f); // dark brown belts
+        const glm::vec3 sand  (0.85f, 0.65f, 0.45f); // tan bands
+        const glm::vec3 grass (0.93f, 0.88f, 0.78f); // cream zones
+        const glm::vec3 rock  (0.75f, 0.42f, 0.25f); // Great Red Spot rust
+        const glm::vec3 snow  (0.98f, 0.95f, 0.90f); // white ammonia clouds
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -177,12 +91,12 @@ namespace PerlinColorScheme {
         return snow;
     }
 
-    inline glm::vec3 HeightColorCandy(float t) {
-        const glm::vec3 water (0.55f, 0.80f, 1.00f); // bubblegum blue
-        const glm::vec3 sand  (1.00f, 0.90f, 0.70f); // vanilla cream
-        const glm::vec3 grass (1.00f, 0.60f, 0.80f); // cotton-candy pink
-        const glm::vec3 rock  (0.60f, 0.35f, 0.25f); // chocolate
-        const glm::vec3 snow  (1.00f, 1.00f, 1.00f); // powdered sugar
+    inline glm::vec3 HeightColorSaturn(float t) {
+        const glm::vec3 water (0.55f, 0.45f, 0.28f); // dark golden-brown depths
+        const glm::vec3 sand  (0.75f, 0.65f, 0.42f); // butterscotch bands
+        const glm::vec3 grass (0.88f, 0.80f, 0.58f); // pale gold
+        const glm::vec3 rock  (0.80f, 0.68f, 0.45f); // ochre ring shadows
+        const glm::vec3 snow  (0.95f, 0.92f, 0.80f); // creamy highlights
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -192,12 +106,12 @@ namespace PerlinColorScheme {
         return snow;
     }
 
-    inline glm::vec3 HeightColorFullGray(float t) {
-        const glm::vec3 water (0.70f, 0.70f, 0.70f); // bubblegum blue
-        const glm::vec3 sand  (0.60f, 0.60f, 0.60f); // vanilla cream
-        const glm::vec3 grass (0.50f, 0.50f, 0.50f); // cotton-candy pink
-        const glm::vec3 rock  (0.40f, 0.40f, 0.40f); // chocolate
-        const glm::vec3 snow  (0.30f, 0.30f, 0.30f); // powdered sugar
+    inline glm::vec3 HeightColorUranus(float t) {
+        const glm::vec3 water (0.20f, 0.55f, 0.62f); // deep teal methane haze
+        const glm::vec3 sand  (0.45f, 0.78f, 0.82f); // aquamarine
+        const glm::vec3 grass (0.65f, 0.90f, 0.92f); // pale cyan
+        const glm::vec3 rock  (0.55f, 0.82f, 0.88f); // icy blue-green
+        const glm::vec3 snow  (0.88f, 0.97f, 0.98f); // near-white ice clouds
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -207,6 +121,111 @@ namespace PerlinColorScheme {
         return snow;
     }
 
+    inline glm::vec3 HeightColorNeptune(float t) {
+        const glm::vec3 water (0.05f, 0.10f, 0.45f); // deep midnight blue
+        const glm::vec3 sand  (0.15f, 0.30f, 0.75f); // rich azure
+        const glm::vec3 grass (0.25f, 0.45f, 0.90f); // vivid cobalt
+        const glm::vec3 rock  (0.40f, 0.60f, 0.95f); // bright sky blue
+        const glm::vec3 snow  (0.85f, 0.92f, 1.00f); // white cirrus streaks
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorPluto(float t) {
+        const glm::vec3 water (0.35f, 0.20f, 0.15f); // dark tholin brown
+        const glm::vec3 sand  (0.65f, 0.45f, 0.35f); // reddish-tan plains
+        const glm::vec3 grass (0.80f, 0.65f, 0.55f); // pinkish-beige
+        const glm::vec3 rock  (0.88f, 0.80f, 0.72f); // pale cream
+        const glm::vec3 snow  (0.97f, 0.93f, 0.90f); // nitrogen-ice "heart"
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorMoon(float t) {
+        const glm::vec3 water (0.20f, 0.20f, 0.21f); // dark maria basalt
+        const glm::vec3 sand  (0.40f, 0.40f, 0.41f); // regolith
+        const glm::vec3 grass (0.55f, 0.55f, 0.55f); // mid-gray plains
+        const glm::vec3 rock  (0.70f, 0.70f, 0.70f); // light highlands
+        const glm::vec3 snow  (0.90f, 0.90f, 0.90f); // bright crater rays
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorIo(float t) {
+        const glm::vec3 water (0.30f, 0.25f, 0.10f); // dark volcanic calderas
+        const glm::vec3 sand  (0.80f, 0.70f, 0.15f); // sulfur yellow
+        const glm::vec3 grass (0.95f, 0.90f, 0.35f); // bright yellow plains
+        const glm::vec3 rock  (0.85f, 0.45f, 0.15f); // orange sulfur flows
+        const glm::vec3 snow  (0.95f, 0.95f, 0.90f); // sulfur dioxide frost
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorEuropa(float t) {
+        const glm::vec3 water (0.45f, 0.25f, 0.15f); // reddish-brown cracks (lineae)
+        const glm::vec3 sand  (0.70f, 0.55f, 0.45f); // stained ice
+        const glm::vec3 grass (0.85f, 0.80f, 0.75f); // dirty ice
+        const glm::vec3 rock  (0.90f, 0.90f, 0.88f); // pale ice crust
+        const glm::vec3 snow  (0.98f, 0.98f, 1.00f); // pure white ice
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorTitan(float t) {
+        const glm::vec3 water (0.45f, 0.30f, 0.05f); // dark hydrocarbon lakes
+        const glm::vec3 sand  (0.75f, 0.50f, 0.15f); // orange-brown dunes
+        const glm::vec3 grass (0.90f, 0.65f, 0.20f); // amber haze
+        const glm::vec3 rock  (0.95f, 0.75f, 0.35f); // golden-orange smog
+        const glm::vec3 snow  (0.98f, 0.88f, 0.55f); // pale yellow upper haze
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
+
+    inline glm::vec3 HeightColorCustom(float t) {
+        srand(time(NULL));
+        const glm::vec3 water (Water[0], Water[1], Water[2]);
+        const glm::vec3 sand  (Sand[0],  Sand[1],  Sand[2]);
+        const glm::vec3 grass (Grass[0], Grass[1], Grass[2]);
+        const glm::vec3 rock  (Rock[0],  Rock[1],  Rock[2]);
+        const glm::vec3 snow  (Snow[0],  Snow[1],  Snow[2]);
+
+        if (t < 0.40f) return water;
+        if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
+        if (t < 0.55f) return glm::mix(sand,  grass, (t - 0.48f) / 0.07f);
+        if (t < 0.70f) return glm::mix(grass, rock,  (t - 0.55f) / 0.15f);
+        if (t < 0.85f) return glm::mix(rock,  snow,  (t - 0.70f) / 0.15f);
+        return snow;
+    }
 
     // Always last -- KEEP IN MIND -- OR i will kill you
     inline glm::vec3 HeightColorRandom(float t) {
@@ -229,22 +248,22 @@ namespace PerlinColorScheme {
 
 // Make sure random is allways last or we die
 inline std::vector<std::function<glm::vec3(float t)>> PerlinColorSchemes = {
-    PerlinColorScheme::HeightColorGreen,
-    PerlinColorScheme::HeightColorRed,
-    PerlinColorScheme::HeightColorYellow,
-    PerlinColorScheme::HeightColorIce,
-    PerlinColorScheme::HeightColorPurple,
-    PerlinColorScheme::HeightColorDead,
-    PerlinColorScheme::HeightColorLava,
-    PerlinColorScheme::HeightColorDesert,
-    PerlinColorScheme::HeightColorNeon,
+    PerlinColorScheme::HeightColorEarth,
+    PerlinColorScheme::HeightColorMercury,
+    PerlinColorScheme::HeightColorVenus,
     PerlinColorScheme::HeightColorMars,
-    PerlinColorScheme::HeightColorAutumn,
-    PerlinColorScheme::HeightColorCandy,
-    PerlinColorScheme::HeightColorFullGray,
+    PerlinColorScheme::HeightColorJupiter,
+    PerlinColorScheme::HeightColorSaturn,
+    PerlinColorScheme::HeightColorUranus,
+    PerlinColorScheme::HeightColorNeptune,
+    PerlinColorScheme::HeightColorPluto,
+    PerlinColorScheme::HeightColorMoon,
+    PerlinColorScheme::HeightColorIo,
+    PerlinColorScheme::HeightColorEuropa,
+    PerlinColorScheme::HeightColorTitan,
+    PerlinColorScheme::HeightColorCustom,
     PerlinColorScheme::HeightColorRandom
 };
-
 inline int colorShemesSize = PerlinColorSchemes.size();
 
 
