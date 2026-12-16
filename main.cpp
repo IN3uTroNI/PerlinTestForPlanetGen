@@ -10,6 +10,7 @@
 #include "headers/imgui/backends/imgui_impl_glfw.h"
 #include "headers/imgui/backends/imgui_impl_opengl3.h"
 #include <glm/gtc/matrix_transform.hpp>
+#include "headers/GlobalConfig.h"
 
 #include "heightColors.h"
 
@@ -21,20 +22,8 @@ namespace fs = std::filesystem;
 #include<GLFW/glfw3.h>
 
 
-float speed = 0.0f, lightRadius = 0.4f;
-int colorScheme = 0;
-bool xRot = false;
-glm::vec3 LightPosition = {
-	0.0f, 0.0f, 0.0f
-};
 
-const char* schemeNames[] = {
-	"Earth", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus",
-	"Neptune", "Pluto", "Moon", "Io", "Europa", "Titan", "Custom", "Random"
-};
-
-
-bool DrawPerlinMenu(PerlinConfig &config) {
+bool DrawPerlinMenu(PerlinConfig &config, globalConfig &globalConf) {
 	bool changed = false;
 
 	ImGui::Begin("Perlin Settings");
@@ -66,23 +55,18 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
-	// Speed
-	changed |= ImGui::SliderFloat("speed", &speed, 0, 1);
-	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-
-
-	// Rotaiton
-	changed |= ImGui::Checkbox("Planat rotation - Left / Right", &xRot);
+	// Speed of rotation
+	changed |= ImGui::SliderFloat("speed", &globalConf.speed, 0, 1);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
 
 	// Color scheme - || - Always the last is random
-	if (ImGui::BeginCombo("Color Scheme", schemeNames[colorScheme])) {
+	if (ImGui::BeginCombo("Color Scheme", schemeNames[globalConf.colorScheme])) {
 		for (int i = 0; i < (sizeof(schemeNames) / sizeof(schemeNames[0])); i++) {
-			bool selected = (colorScheme == i);
+			bool selected = (globalConf.colorScheme == i);
 
 			if (ImGui::Selectable(schemeNames[i], selected)) {
-				colorScheme = i;
+				globalConf.colorScheme = i;
 				changed = true;
 			}
 			if (selected) ImGui::SetItemDefaultFocus();
@@ -90,24 +74,42 @@ bool DrawPerlinMenu(PerlinConfig &config) {
 		ImGui::EndCombo();
 	}
 
-	if (colorScheme == (sizeof(schemeNames) / sizeof(schemeNames[0]) - 2)) {
+	if (globalConf.colorScheme == (sizeof(schemeNames) / sizeof(schemeNames[0]) - 2)) {
 		changed |= ImGui::ColorPicker4("Custom Water", Water, ImGuiColorEditFlags_DisplayRGB);
-		changed |= ImGui::ColorPicker4("Custom Sand", Sand, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Sand",  Sand,  ImGuiColorEditFlags_DisplayRGB);
 		changed |= ImGui::ColorPicker4("Custom Grass", Grass, ImGuiColorEditFlags_DisplayRGB);
-		changed |= ImGui::ColorPicker4("Custom Rock", Rock, ImGuiColorEditFlags_DisplayRGB);
-		changed |= ImGui::ColorPicker4("Custom Snow", Snow, ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Rock",  Rock,  ImGuiColorEditFlags_DisplayRGB);
+		changed |= ImGui::ColorPicker4("Custom Snow",  Snow,  ImGuiColorEditFlags_DisplayRGB);
 	}
 
 
 
 	// Light control
-	changed |= ImGui::SliderFloat3("Light Position", &LightPosition.x, -10, 10);
+	changed |= ImGui::SliderFloat3("Light Position", &globalConf.LightPosition.x, -10, 10);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
-	changed |= ImGui::SliderFloat("Light Radius", &lightRadius, 0, 1000);
+	changed |= ImGui::SliderFloat("Light Radius", &globalConf.lightRadius, 0, 1000);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
 
-
-	ImGui::Text("Vertices: %d", config.size * config.size);
+	/*
+	if (ImGui::Button("Up")) {
+		globalConf.LightPosition.y += 0.1;
+		changed = true;
+	}
+	if (ImGui::Button("Left")) {
+		globalConf.LightPosition.x -= 0.1;
+		changed = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Down")) {
+		globalConf.LightPosition.y -= 0.1;
+		changed = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Right")) {
+		globalConf.LightPosition.x += 0.1;
+		changed = true;
+	}
+	*/
 
 	ImGui::End();
 	return changed;
@@ -155,7 +157,8 @@ int main()
 	ImGui_ImplOpenGL3_Init("#version 330");
 
 
-
+	// Create global configs
+	globalConfig globalConf;
 
 	// Create the config, heightmap, and the vert and ind, to be used
 	PerlinConfig config;
@@ -166,7 +169,7 @@ int main()
 	// Create the map
 	CreatePerlin(config, HeihgtMap );
 	// Build the mesh form the heightmap to be given to the verticies and indices
-	BuildMesh(config, HeihgtMap, verticies, indicies, colorScheme);
+	BuildMesh(config, HeihgtMap, verticies, indicies, globalConf.colorScheme);
 
 	// Create Triangle
 	VAO VAO1;
@@ -188,7 +191,9 @@ int main()
 
 
 	bool dirty = true;
-	glm::vec3 rotaiton(0, 0, 0);
+
+	// Modify to change axis
+	glm::vec3 rotaiton(0, 1, 0);
 
 
 
@@ -202,24 +207,17 @@ int main()
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
 
-		if (DrawPerlinMenu(config)) dirty = true;
+		if (DrawPerlinMenu(config, globalConf)) dirty = true;
 		VAO1.Bind();
 		if (dirty) {
 			CreatePerlin(config, HeihgtMap);
-			BuildMesh(config, HeihgtMap, verticies, indicies, colorScheme);
+			BuildMesh(config, HeihgtMap, verticies, indicies, globalConf.colorScheme);
 
 			glBindBuffer(GL_ARRAY_BUFFER, VBO1.ID);
 			glBufferData(GL_ARRAY_BUFFER, verticies.size() * sizeof(GLfloat), verticies.data(), GL_DYNAMIC_DRAW);
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO1.ID);
 			glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicies.size() * sizeof(GLuint), indicies.data(), GL_DYNAMIC_DRAW);
 			dirty = false;
-		}
-
-		if (xRot) {
-			rotaiton.x = 1;
-		} else {
-			speed = 0.0f;
-			rotaiton = glm::vec3(1.0f, 0.0f, 0.0f);
 		}
 
 		// Clean the back buffer and assign the new color to it
@@ -236,7 +234,7 @@ int main()
 
 		glm::mat4 model = glm::mat4(1.0f);
 		model = glm::translate(model, center); // move back
-		model = glm::rotate(model, (float)glfwGetTime() * speed, glm::vec3(0, 1, 0)); // rotate
+		model = glm::rotate(model, (float)glfwGetTime() * globalConf.speed, rotaiton); // rotate
 		model = glm::translate(model, -center);
 
 
@@ -247,8 +245,8 @@ int main()
 
 		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "model"), 1, GL_FALSE, &model[0][0]);
 		glUniformMatrix4fv(glGetUniformLocation(shaderProgram.ID, "mvp"), 1, GL_FALSE, &mvp[0][0]);
-		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), LightPosition.x, LightPosition.y, LightPosition.z);
-		glUniform1f(glGetUniformLocation(shaderProgram.ID, "lightRadius"), lightRadius);
+		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), globalConf.LightPosition.x, globalConf.LightPosition.y, globalConf.LightPosition.z);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "lightRadius"), globalConf.lightRadius);
 
 		glDrawElements(GL_TRIANGLES, (GLsizei)indicies.size(), GL_UNSIGNED_INT, (void*)0);
 

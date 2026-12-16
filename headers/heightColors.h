@@ -66,7 +66,7 @@ namespace PerlinColorScheme {
         const glm::vec3 sand  (0.75f, 0.45f, 0.28f); // rusty orange dust
         const glm::vec3 grass (0.68f, 0.32f, 0.18f); // iron-oxide red plains
         const glm::vec3 rock  (0.40f, 0.22f, 0.16f); // brown-red highlands
-        const glm::vec3 snow  (0.92f, 0.88f, 0.85f); // thin frost on the summits
+        const glm::vec3 snow  (0.20f, 0.11f, 0.08f); // thin frost on the summits
 
         if (t < 0.40f) return water;
         if (t < 0.48f) return glm::mix(water, sand,  (t - 0.40f) / 0.08f);
@@ -248,23 +248,28 @@ namespace PerlinColorScheme {
 
 // Make sure random is allways last or we die
 inline std::vector<std::function<glm::vec3(float t)>> PerlinColorSchemes = {
-    PerlinColorScheme::HeightColorEarth,
-    PerlinColorScheme::HeightColorMercury,
-    PerlinColorScheme::HeightColorVenus,
-    PerlinColorScheme::HeightColorMars,
-    PerlinColorScheme::HeightColorJupiter,
-    PerlinColorScheme::HeightColorSaturn,
-    PerlinColorScheme::HeightColorUranus,
-    PerlinColorScheme::HeightColorNeptune,
-    PerlinColorScheme::HeightColorPluto,
-    PerlinColorScheme::HeightColorMoon,
-    PerlinColorScheme::HeightColorIo,
-    PerlinColorScheme::HeightColorEuropa,
-    PerlinColorScheme::HeightColorTitan,
-    PerlinColorScheme::HeightColorCustom,
-    PerlinColorScheme::HeightColorRandom
+    PerlinColorScheme::HeightColorEarth,    // Earth
+    PerlinColorScheme::HeightColorMercury,  // Mercury
+    PerlinColorScheme::HeightColorVenus,    // Venus
+    PerlinColorScheme::HeightColorMars,     // Mars
+    PerlinColorScheme::HeightColorJupiter,  // Jupiter
+    PerlinColorScheme::HeightColorSaturn,   // Saturn
+    PerlinColorScheme::HeightColorUranus,   // Uranus
+    PerlinColorScheme::HeightColorNeptune,  // Neptun
+    PerlinColorScheme::HeightColorPluto,    // Pluto
+    PerlinColorScheme::HeightColorMoon,     // Moon
+    PerlinColorScheme::HeightColorIo,       // Io
+    PerlinColorScheme::HeightColorEuropa,   // Europa
+    PerlinColorScheme::HeightColorTitan,    // Titan
+    PerlinColorScheme::HeightColorCustom,   // Custom
+    PerlinColorScheme::HeightColorRandom    // Random
 };
 inline int colorShemesSize = PerlinColorSchemes.size();
+
+inline const char* schemeNames[] = {
+    "Earth", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus",
+    "Neptune", "Pluto", "Moon", "Io", "Europa", "Titan", "Custom", "Random"
+};
 
 
 #endif //PERLINNOISETSET_HEIGHTCOLORS_H
